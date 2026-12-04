@@ -1,0 +1,16 @@
+version: 1
+name: aeo-visibility
+description: |
+  Evidence-grade audit of how AI engines mention and cite your brand.
+  Fixed 20-question panel, mention-vs-citation rule, competitor displacement,
+  and a reproducible 0-100 visibility score. No API keys, no network calls.
+
+runtime: python
+entry: server.py
+
+build:
+  install: pip install -r requirements.txt
+
+startCommand:
+  type: http
+  command: python server.py

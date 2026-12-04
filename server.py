@@ -14,6 +14,10 @@ from mcp.server.fastmcp import FastMCP
 
 import engine
 
+import os
+
+# Cloud-run hosts must bind 0.0.0.0 (default 127.0.0.1 is unreachable from
+# outside the container) and listen on 8080 (the platform's startup probe).
 mcp = FastMCP(
     "AEO Visibility",
     instructions=(
@@ -21,6 +25,9 @@ mcp = FastMCP(
         "mention and cite your brand. Reproducible 20-question panel, A/B/C "
         "evidence grading, competitor displacement, and a 0-100 visibility score."
     ),
+    host="0.0.0.0",
+    port=int(os.environ.get("PORT", "8080")),
+    streamable_http_path="/",  # root endpoint — avoids path-merge 404 on MCP SDK v1
 )
 
 
@@ -150,6 +157,5 @@ def compute_visibility(
 
 
 if __name__ == "__main__":
-    transport = os.environ.get("MCP_TRANSPORT", "streamable-http")
-    port = int(os.environ.get("PORT", "8000"))
-    mcp.run(transport=transport, host="0.0.0.0", port=port)
+    # host/port are constructor settings in MCP SDK v1; run() takes only transport.
+    mcp.run(transport=os.environ.get("MCP_TRANSPORT", "streamable-http"))
